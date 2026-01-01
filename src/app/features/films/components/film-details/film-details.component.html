@@ -1,0 +1,116 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a routerLink="/films" class="text-indigo-600 hover:text-indigo-700 mb-4 inline-block">
+      ← Back to Films
+    </a>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="bg-white rounded-lg shadow-md p-8 text-center">
+      <p class="text-gray-600">Loading film details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !isLoading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+      <p class="text-red-800">{{ errorMessage }}</p>
+    </div>
+
+    <!-- Film Details -->
+    <div *ngIf="film && !isLoading" class="bg-white rounded-lg shadow-md overflow-hidden">
+      <div class="p-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ film.title }}</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Details</h2>
+            <dl class="space-y-3">
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Category:</dt>
+                <dd class="text-gray-900">
+                  <span *ngFor="let category of film.categories; let last = last">
+                    {{ category.name }}<span *ngIf="!last">, </span>
+                  </span>
+                  <span *ngIf="!film.categories || film.categories.length === 0">N/A</span>
+                </dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Language:</dt>
+                <dd class="text-gray-900">{{ film.language?.name || 'N/A' }}</dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Rating:</dt>
+                <dd class="text-gray-900">{{ film.rating || 'N/A' }}</dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Release Year:</dt>
+                <dd class="text-gray-900">{{ film.releaseYear || 'N/A' }}</dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Length:</dt>
+                <dd class="text-gray-900">{{ film.length ? film.length + ' min' : 'N/A' }}</dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Rental Duration:</dt>
+                <dd class="text-gray-900">{{ film.rentalDuration ? film.rentalDuration + ' days' : 'N/A' }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Pricing</h2>
+            <dl class="space-y-3">
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Rental Rate:</dt>
+                <dd class="text-gray-900 font-semibold text-indigo-600 text-xl">
+                  ${{ film.rentalRate.toFixed(2) }}
+                </dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Replacement Cost:</dt>
+                <dd class="text-gray-900">${{ film.replacementCost.toFixed(2) }}</dd>
+              </div>
+              <div class="flex">
+                <dt class="font-medium text-gray-700 w-32">Available:</dt>
+                <dd class="text-gray-900 font-semibold"
+                    [class.text-green-600]="(film.availableInventory || 0) > 0"
+                    [class.text-red-600]="(film.availableInventory || 0) === 0">
+                  {{ film.availableInventory || 0 }} copies
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div *ngIf="film.description" class="mb-6">
+          <h2 class="text-lg font-semibold text-gray-900 mb-2">Description</h2>
+          <p class="text-gray-700 leading-relaxed">{{ film.description }}</p>
+        </div>
+
+        <div *ngIf="film.actors && film.actors.length > 0" class="mb-6">
+          <h2 class="text-lg font-semibold text-gray-900 mb-2">Cast</h2>
+          <div class="flex flex-wrap gap-2">
+            <span *ngFor="let actor of film.actors" 
+                  class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+              {{ actor.firstName }} {{ actor.lastName }}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex gap-4 pt-6 border-t border-gray-200">
+          <button
+            (click)="addToCart()"
+            [disabled]="isInCart() || (film.availableInventory || 0) === 0"
+            class="px-6 py-3 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            {{ isInCart() ? 'Already in Cart' : 'Add to Cart' }}
+          </button>
+          <a
+            routerLink="/cart"
+            class="px-6 py-3 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors font-medium inline-block"
+          >
+            View Cart
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

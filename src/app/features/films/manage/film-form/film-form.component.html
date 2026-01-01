@@ -1,0 +1,210 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">
+      {{ isEditMode ? 'Edit Film' : 'Add New Film' }}
+    </h1>
+
+    <a routerLink="/films/manage" class="text-indigo-600 hover:text-indigo-700 mb-4 inline-block">
+      ← Back to Films
+    </a>
+
+    <!-- Loading Film State -->
+    <div *ngIf="isLoadingFilm" class="bg-white rounded-lg shadow-md p-8 text-center">
+      <p class="text-gray-600">Loading film data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+      <p class="text-sm text-red-800">{{ errorMessage }}</p>
+    </div>
+
+    <!-- Film Form -->
+    <form *ngIf="!isLoadingFilm" [formGroup]="filmForm" (ngSubmit)="onSubmit()" class="bg-white rounded-lg shadow-md p-6 space-y-6">
+      <!-- Title -->
+      <div>
+        <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <div *ngIf="title?.invalid && title?.touched" class="mt-1 text-sm text-red-600">
+          <p *ngIf="title?.errors?.['required']">Title is required</p>
+          <p *ngIf="title?.errors?.['maxlength']">Title is too long</p>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="4"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Release Year -->
+        <div>
+          <label for="releaseYear" class="block text-sm font-medium text-gray-700 mb-1">Release Year</label>
+          <input
+            type="number"
+            id="releaseYear"
+            formControlName="releaseYear"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min="1900"
+            max="2100"
+          />
+        </div>
+
+        <!-- Language -->
+        <div>
+          <label for="languageId" class="block text-sm font-medium text-gray-700 mb-1">Language *</label>
+          <select
+            id="languageId"
+            formControlName="languageId"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">Select Language</option>
+            <option *ngFor="let language of languages" [value]="language.languageId">
+              {{ language.name }}
+            </option>
+          </select>
+          <div *ngIf="languageId?.invalid && languageId?.touched" class="mt-1 text-sm text-red-600">
+            <p>Language is required</p>
+          </div>
+        </div>
+
+        <!-- Rental Duration -->
+        <div>
+          <label for="rentalDuration" class="block text-sm font-medium text-gray-700 mb-1">Rental Duration (days) *</label>
+          <input
+            type="number"
+            id="rentalDuration"
+            formControlName="rentalDuration"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min="1"
+          />
+          <div *ngIf="rentalDuration?.invalid && rentalDuration?.touched" class="mt-1 text-sm text-red-600">
+            <p>Rental duration is required and must be at least 1</p>
+          </div>
+        </div>
+
+        <!-- Rental Rate -->
+        <div>
+          <label for="rentalRate" class="block text-sm font-medium text-gray-700 mb-1">Rental Rate ($) *</label>
+          <input
+            type="number"
+            id="rentalRate"
+            formControlName="rentalRate"
+            step="0.01"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min="0"
+          />
+          <div *ngIf="rentalRate?.invalid && rentalRate?.touched" class="mt-1 text-sm text-red-600">
+            <p>Rental rate is required and must be at least 0</p>
+          </div>
+        </div>
+
+        <!-- Length -->
+        <div>
+          <label for="length" class="block text-sm font-medium text-gray-700 mb-1">Length (minutes)</label>
+          <input
+            type="number"
+            id="length"
+            formControlName="length"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min="1"
+          />
+        </div>
+
+        <!-- Replacement Cost -->
+        <div>
+          <label for="replacementCost" class="block text-sm font-medium text-gray-700 mb-1">Replacement Cost ($) *</label>
+          <input
+            type="number"
+            id="replacementCost"
+            formControlName="replacementCost"
+            step="0.01"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min="0"
+          />
+          <div *ngIf="replacementCost?.invalid && replacementCost?.touched" class="mt-1 text-sm text-red-600">
+            <p>Replacement cost is required and must be at least 0</p>
+          </div>
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label for="rating" class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+          <select
+            id="rating"
+            formControlName="rating"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">Select Rating</option>
+            <option *ngFor="let rating of ratings" [value]="rating">{{ rating }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Categories *</label>
+        <div class="border border-gray-300 rounded-md p-4 max-h-48 overflow-y-auto">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <label *ngFor="let category of categories" class="flex items-center">
+              <input
+                type="checkbox"
+                [checked]="isCategorySelected(category.categoryId)"
+                (change)="toggleCategory(category.categoryId)"
+                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span class="ml-2 text-sm text-gray-700">{{ category.name }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actors (Optional) -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Actors (Optional)</label>
+        <div class="border border-gray-300 rounded-md p-4 max-h-48 overflow-y-auto">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <label *ngFor="let actor of actors" class="flex items-center">
+              <input
+                type="checkbox"
+                [checked]="isActorSelected(actor.actorId)"
+                (change)="toggleActor(actor.actorId)"
+                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span class="ml-2 text-sm text-gray-700">{{ actor.firstName }} {{ actor.lastName }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="flex gap-4 pt-4 border-t border-gray-200">
+        <button
+          type="button"
+          (click)="cancel()"
+          class="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="isLoading || filmForm.invalid"
+          class="flex-1 px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        >
+          <span *ngIf="!isLoading">{{ isEditMode ? 'Update' : 'Create' }} Film</span>
+          <span *ngIf="isLoading">Saving...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

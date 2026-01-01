@@ -1,0 +1,193 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-gray-900">Browse Films</h1>
+      <p class="mt-2 text-gray-600">Find and rent your favorite films</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Filters</h2>
+      <form [formGroup]="filterForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Title -->
+        <div>
+          <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Film Title</label>
+          <input
+            type="text"
+            id="title"
+            formControlName="title"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="Search by title..."
+          />
+        </div>
+
+        <!-- Actor -->
+        <div>
+          <label for="actorId" class="block text-sm font-medium text-gray-700 mb-1">Actor</label>
+          <select
+            id="actorId"
+            formControlName="actorId"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">All Actors</option>
+            <option *ngFor="let actor of actors" [value]="actor.actorId">
+              {{ actor.firstName }} {{ actor.lastName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Category -->
+        <div>
+          <label for="categoryId" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <select
+            id="categoryId"
+            formControlName="categoryId"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">All Categories</option>
+            <option *ngFor="let category of categories" [value]="category.categoryId">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Language -->
+        <div>
+          <label for="languageId" class="block text-sm font-medium text-gray-700 mb-1">Language</label>
+          <select
+            id="languageId"
+            formControlName="languageId"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">All Languages</option>
+            <option *ngFor="let language of languages" [value]="language.languageId">
+              {{ language.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label for="rating" class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+          <select
+            id="rating"
+            formControlName="rating"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">All Ratings</option>
+            <option *ngFor="let rating of ratings" [value]="rating">{{ rating }}</option>
+          </select>
+        </div>
+
+        <!-- Release Year -->
+        <div>
+          <label for="releaseYear" class="block text-sm font-medium text-gray-700 mb-1">Release Year</label>
+          <input
+            type="number"
+            id="releaseYear"
+            formControlName="releaseYear"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="e.g., 2000"
+            min="1900"
+            max="2100"
+          />
+        </div>
+
+        <!-- Min Price -->
+        <div>
+          <label for="minPrice" class="block text-sm font-medium text-gray-700 mb-1">Min Price</label>
+          <input
+            type="number"
+            id="minPrice"
+            formControlName="minPrice"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+          />
+        </div>
+
+        <!-- Max Price -->
+        <div>
+          <label for="maxPrice" class="block text-sm font-medium text-gray-700 mb-1">Max Price</label>
+          <input
+            type="number"
+            id="maxPrice"
+            formControlName="maxPrice"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="10.00"
+            step="0.01"
+            min="0"
+          />
+        </div>
+      </form>
+
+      <div class="mt-4">
+        <button
+          (click)="clearFilters()"
+          class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+        >
+          Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <p class="text-sm text-red-800">{{ errorMessage }}</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="flex justify-center items-center py-12">
+      <div class="text-gray-600">Loading films...</div>
+    </div>
+
+    <!-- Films Grid -->
+    <div *ngIf="!isLoading" class="mb-6">
+      <div class="mb-4 text-sm text-gray-600">
+        Showing {{ films.length }} of {{ totalElements }} films
+      </div>
+      
+      <div *ngIf="films.length === 0" class="text-center py-12 bg-white rounded-lg shadow-md">
+        <p class="text-gray-600">No films found. Try adjusting your filters.</p>
+      </div>
+
+      <div *ngIf="films.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <app-film-card *ngFor="let film of films" [film]="film"></app-film-card>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!isLoading && totalPages > 1" class="flex justify-center items-center gap-2 mt-6">
+      <button
+        (click)="previousPage()"
+        [disabled]="currentPage === 0"
+        class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Previous
+      </button>
+      
+      <div class="flex gap-1">
+        <button
+          *ngFor="let page of [].constructor(totalPages); let i = index"
+          (click)="onPageChange(i)"
+          [class.bg-indigo-600]="currentPage === i"
+          [class.text-white]="currentPage === i"
+          [class.bg-white]="currentPage !== i"
+          [class.text-gray-700]="currentPage !== i"
+          class="px-3 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
+        >
+          {{ i + 1 }}
+        </button>
+      </div>
+
+      <button
+        (click)="nextPage()"
+        [disabled]="currentPage >= totalPages - 1"
+        class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</div>
